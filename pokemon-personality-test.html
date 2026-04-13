@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 宝可梦人格测试器</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ffa95c 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 浮动装饰 */
+        .floating-pokemon {
+            position: fixed;
+            font-size: 2rem;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-pokemon:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+        .floating-pokemon:nth-child(2) { top: 20%; right: 8%; animation-delay: 1s; }
+        .floating-pokemon:nth-child(3) { top: 60%; left: 3%; animation-delay: 2s; }
+        .floating-pokemon:nth-child(4) { bottom: 20%; right: 5%; animation-delay: 3s; }
+        .floating-pokemon:nth-child(5) { bottom: 10%; left: 10%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 首页样式 */
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            color: #555;
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-radius: 20px;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* 测试页面样式 */
+        .quiz-screen {
+            display: none;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #f5576c);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .dimension-label {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 3px solid transparent;
+            padding: 18px 24px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option-score {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* 结果页面 */
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .result-pokemon {
+            font-size: 8rem;
+            margin: 20px 0;
+            animation: appear 0.8s ease-out;
+        }
+
+        @keyframes appear {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .result-type {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .result-description {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: left;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .traits-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .trait {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .trait.low { background: linear-gradient(135deg, #56ab2f, #a8e6cf); }
+        .trait.mid { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .trait.high { background: linear-gradient(135deg, #fa709a, #fee140); color: #333; }
+
+        .dimension-chart {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .chart-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .chart-label {
+            width: 80px;
+            text-align: right;
+            margin-right: 10px;
+            color: #666;
+        }
+
+        .chart-bar-container {
+            flex: 1;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .chart-bar.low { background: linear-gradient(90deg, #56ab2f, #a8e6cf); }
+        .chart-bar.mid { background: linear-gradient(90deg, #f093fb, #f5576c); }
+        .chart-bar.high { background: linear-gradient(90deg, #fa709a, #fee140); }
+
+        .chart-value {
+            width: 30px;
+            text-align: left;
+            margin-left: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin-left: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            font-size: 4rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .card {
+                padding: 25px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .logo {
+                font-size: 3.5rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+
+            .result-pokemon {
+                font-size: 5rem;
+            }
+
+            .features {
+                gap: 15px;
+            }
+
+            .feature {
+                font-size: 0.9rem;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 浮动装饰 -->
+    <div class="floating-pokemon">⚡</div>
+    <div class="floating-pokemon">🔥</div>
+    <div class="floating-pokemon">💧</div>
+    <div class="floating-pokemon">🌿</div>
+    <div class="floating-pokemon">⭐</div>
+
+    <div class="container">
+        <!-- 欢迎页面 -->
+        <div class="card welcome-screen" id="welcomeScreen">
+            <div class="logo">🎮</div>
+            <h1>宝可梦人格测试器</h1>
+            <p class="subtitle">
+                发现你内心的宝可梦！<br>
+                通过 18 个维度、36 道题目，找到属于你的宝可梦人格
+            </p>
+            
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">📊</span>
+                    <span>18 个维度</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">❓</span>
+                    <span>36 道题目</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🎯</span>
+                    <span>18 种人格</span>
+                </div>
+            </div>
+
+            <button class="btn" onclick="startQuiz()">开始测试 ⚡</button>
+        </div>
+
+        <!-- 加载页面 -->
+        <div class="card loading" id="loadingScreen">
+            <div class="loading-spinner">🌀</div>
+            <p style="margin-top: 20px; font-size: 1.2rem; color: #666;">正在分析你的宝可梦人格...</p>
+        </div>
+
+        <!-- 测试页面 -->
+        <div class="card quiz-screen" id="quizScreen">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="dimensionName">维度 1/18</span>
+                    <span id="questionProgress">题目 1/36</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+            </div>
+
+            <span class="dimension-label" id="dimensionLabel">活力</span>
+            <div class="question-number" id="questionNumber">Question 1</div>
+            <div class="question-text" id="questionText">题目加载中...</div>
+
+            <div class="options" id="optionsContainer">
+                <!-- 选项将动态生成 -->
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div class="card result-screen" id="resultScreen">
+            <div class="result-pokemon" id="resultPokemon">⚡</div>
+            <div class="result-type" id="resultType">皮卡丘型</div>
+            <div class="result-title" id="resultTitle">电气老鼠 - 活力满满的社交达人</div>
+            
+            <div class="result-description" id="resultDescription">
+                你是一个充满活力的人，像皮卡丘一样总是能给周围的人带来快乐和能量...
+            </div>
+
+            <div class="traits-container" id="traitsContainer">
+                <!-- 特质标签将动态生成 -->
+            </div>
+
+            <!-- 幽默分析卡片 -->
+            <div class="funny-section" id="funnySection" style="margin: 25px 0; text-align: left;">
+                <!-- 幽默内容将动态生成 -->
+            </div>
+
+            <div class="dimension-chart">
+                <div class="chart-title">📊 你的核心特质</div>
+                <div id="chartContainer">
+                    <!-- 图表将动态生成 -->
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="shareResult()">分享结果 📤</button>
+                <button class="btn btn-secondary" onclick="restartQuiz()">再测一次 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 18个维度定义
+        const dimensions = [
+            { id: 'energy', name: '活力', emoji: '⚡', desc: '精力充沛程度' },
+            { id: 'calm', name: '冷静', emoji: '🧊', desc: '遇事冷静程度' },
+            { id: 'social', name: '社交', emoji: '👥', desc: '喜欢社交程度' },
+            { id: 'independent', name: '独立', emoji: '🦅', desc: '独处能力' },
+            { id: 'curiosity', name: '好奇心', emoji: '🔍', desc: '探索欲望' },
+            { id: 'creativity', name: '创造力', emoji: '🎨', desc: '创新思维' },
+            { id: 'leadership', name: '领导力', emoji: '👑', desc: '带领他人' },
+            { id: 'empathy', name: '同理心', emoji: '💝', desc: '理解他人' },
+            { id: 'resilience', name: '坚韧', emoji: '💪', desc: '抗压能力' },
+            { id: 'optimism', name: '乐观', emoji: '☀️', desc: '积极心态' },
+            { id: 'detail', name: '细心', emoji: '🔬', desc: '注重细节' },
+            { id: 'adventure', name: '冒险', emoji: '🎢', desc: '敢于尝试' },
+            { id: 'loyalty', name: '忠诚', emoji: '🛡️', desc: '对朋友/团队' },
+            { id: 'wisdom', name: '智慧', emoji: '📚', desc: '学习能力' },
+            { id: 'humor', name: '幽默', emoji: '😂', desc: '搞笑天赋' },
+            { id: 'competitive', name: '竞争', emoji: '🏆', desc: '胜负欲望' },
+            { id: 'gentle', name: '温柔', emoji: '🌸', desc: '待人柔和' },
+            { id: 'mystery', name: '神秘', emoji: '🔮', desc: '深不可测' }
+        ];
+
+        // 36道题目 (每个维度2题)
+        const questions = [
+            // 1. 活力
+            { dimension: 'energy', text: '早上起来，你通常感觉如何？', options: [{ text: '😴 需要咖啡才能醒', score: 1 }, { text: '😐 还行，慢慢进入状态', score: 2 }, { text: '⚡ 元气满满，ready to go!', score: 3 }] },
+            { dimension: 'energy', text: '工作了一整天后，你晚上想做什么？', options: [{ text: '🛋️ 只想瘫在沙发上', score: 1 }, { text: '📺 看看剧放松一下', score: 2 }, { text: '🎉 约朋友出去玩！', score: 3 }] },
+            
+            // 2. 冷静
+            { dimension: 'calm', text: '遇到突发状况时，你的第一反应是？', options: [{ text: '😰 慌张，脑子一片空白', score: 1 }, { text: '😮 有点紧张但能思考', score: 2 }, { text: '😌 深呼吸，冷静分析', score: 3 }] },
+            { dimension: 'calm', text: '截止日期临近但任务没完成，你会？', options: [{ text: '😫 焦虑到失眠', score: 1 }, { text: '💨 加紧赶工有点慌', score: 2 }, { text: '📋 列优先级，按部就班', score: 3 }] },
+            
+            // 3. 社交
+            { dimension: 'social', text: '周末朋友约你参加聚会，你会？', options: [{ text: '🙅 婉拒，想一个人待着', score: 1 }, { text: '🤔 看心情决定去不去', score: 2 }, { text: '🎊 太棒了！马上去！', score: 3 }] },
+            { dimension: 'social', text: '在一个全是陌生人的聚会上，你会？', options: [{ text: '😶 躲在角落玩手机', score: 1 }, { text: '👋 跟旁边的人聊几句', score: 2 }, { text: '🎤 主动认识所有人！', score: 3 }] },
+            
+            // 4. 独立
+            { dimension: 'independent', text: '一个人独处一天，你会觉得？', options: [{ text: '😢 孤单寂寞冷', score: 1 }, { text: '😐 偶尔会有点无聊', score: 2 }, { text: '😊 享受独处时光！', score: 3 }] },
+            { dimension: 'independent', text: '遇到问题时，你倾向于？', options: [{ text: '🆘 马上找人帮忙', score: 1 }, { text: '💭 先想想，不行再问', score: 2 }, { text: '🧩 自己先尝试解决', score: 3 }] },
+            
+            // 5. 好奇心
+            { dimension: 'curiosity', text: '看到一道没吃过的菜，你会？', options: [{ text: '🙈 不敢尝试，点熟悉的', score: 1 }, { text: '🤔 看看别人吃了再说', score: 2 }, { text: '🍽️ 必点！尝尝看！', score: 3 }] },
+            { dimension: 'curiosity', text: '听说公司有新项目，你会？', options: [{ text: '🤐 与我无关，不关心', score: 1 }, { text: '👂 听同事说说看', score: 2 }, { text: '🔍 主动了解详情！', score: 3 }] },
+            
+            // 6. 创造力
+            { dimension: 'creativity', text: '布置房间时，你会？', options: [{ text: '📐 按常规方式摆放', score: 1 }, { text: '🎨 参考一些图片', score: 2 }, { text: '💡 自己设计独特风格', score: 3 }] },
+            { dimension: 'creativity', text: '工作中遇到难题，你会？', options: [{ text: '📖 查找标准答案', score: 1 }, { text: '🧠 结合几种方法', score: 2 }, { text: '💥 想出全新方案！', score: 3 }] },
+            
+            // 7. 领导力
+            { dimension: 'leadership', text: '团队项目分组时，你通常？', options: [{ text: '👤 等别人分配', score: 1 }, { text: '🤝 积极参与讨论', score: 2 }, { text: '📢 主动牵头组织', score: 3 }] },
+            { dimension: 'leadership', text: '朋友之间意见分歧，你会？', options: [{ text: '🤐 保持沉默', score: 1 }, { text: '⚖️ 表达自己的想法', score: 2 }, { text: '🎯 协调大家达成共识', score: 3 }] },
+            
+            // 8. 同理心
+            { dimension: 'empathy', text: '朋友心情不好，你会？', options: [{ text: '😅 不知道说什么好', score: 1 }, { text: '🗣️ 安慰几句', score: 2 }, { text: '💝 静静陪伴，感同身受', score: 3 }] },
+            { dimension: 'empathy', text: '看电影时感人的情节，你会？', options: [{ text: '😐 内心毫无波澜', score: 1 }, { text: '😢 有点感动', score: 2 }, { text: '😭 哭得稀里哗啦', score: 3 }] },
+            
+            // 9. 坚韧
+            { dimension: 'resilience', text: '努力了但没成功，你会？', options: [{ text: '😞 放弃，可能不适合', score: 1 }, { text: '🤷 先休息一下再说', score: 2 }, { text: '💪 总结经验再来！', score: 3 }] },
+            { dimension: 'resilience', text: '连续加班一周，你能坚持吗？', options: [{ text: '😫 第三天就崩溃了', score: 1 }, { text: '😤 咬牙坚持但很累', score: 2 }, { text: '🔥 没问题，扛得住！', score: 3 }] },
+            
+            // 10. 乐观
+            { dimension: 'optimism', text: '计划被打乱，你会想？', options: [{ text: '😤 真倒霉，完蛋了', score: 1 }, { text: '😐 算了，没办法', score: 2 }, { text: '🌈 也许有更好的安排', score: 3 }] },
+            { dimension: 'optimism', text: '对未来，你的态度是？', options: [{ text: '😰 担心各种问题', score: 1 }, { text: '😐 顺其自然吧', score: 2 }, { text: '✨ 充满期待和信心！', score: 3 }] },
+            
+            // 11. 细心
+            { dimension: 'detail', text: '出门前你会检查东西带齐了吗？', options: [{ text: '🚪 从不检查，走了再说', score: 1 }, { text: '👀 大概看一眼', score: 2 }, { text: '📋 逐项核对清单', score: 3 }] },
+            { dimension: 'detail', text: '写邮件时，你会？', options: [{ text: '✉️ 直接发送', score: 1 }, { text: '👁️ 快速浏览一遍', score: 2 }, { text: '🔍 仔细检查错别字', score: 3 }] },
+            
+            // 12. 冒险
+            { dimension: 'adventure', text: '有机会尝试极限运动，你会？', options: [{ text: '🙅 太危险了，不去', score: 1 }, { text: '🤔 考虑考虑', score: 2 }, { text: '🚀 太刺激了，走！', score: 3 }] },
+            { dimension: 'adventure', text: '换一份全新领域的工作，你会？', options: [{ text: '😰 不敢，怕做不好', score: 1 }, { text: '🤔 如果待遇好可以考虑', score: 2 }, { text: '🎉 正合我意，挑战一下！', score: 3 }] },
+            
+            // 13. 忠诚
+            { dimension: 'loyalty', text: '朋友背后说另一个朋友坏话，你会？', options: [{ text: '🤐 默默听着', score: 1 }, { text: '🤷 不表态', score: 2 }, { text: '🛡️ 为朋友说公道话', score: 3 }] },
+            { dimension: 'loyalty', text: '你交朋友的风格是？', options: [{ text: '👥 很多泛泛之交', score: 1 }, { text: '🤝 一些普通朋友', score: 2 }, { text: '💎 几个知心挚友', score: 3 }] },
+            
+            // 14. 智慧
+            { dimension: 'wisdom', text: '学习新知识，你会？', options: [{ text: '📱 看看短视频了解', score: 1 }, { text: '📖 找本书看看', score: 2 }, { text: '🔬 深入研究原理', score: 3 }] },
+            { dimension: 'wisdom', text: '遇到不懂的问题，你会？', options: [{ text: '🤷 算了，不重要', score: 1 }, { text: '🔍 上网查一下', score: 2 }, { text: '📚 系统学习直到搞懂', score: 3 }] },
+            
+            // 15. 幽默
+            { dimension: 'humor', text: '朋友讲了个冷笑话，你会？', options: [{ text: '😐 一点都不好笑', score: 1 }, { text: '😏 礼貌性笑笑', score: 2 }, { text: '😂 笑到肚子疼！', score: 3 }] },
+            { dimension: 'humor', text: '你是朋友中的？', options: [{ text: '😐 严肃认真型', score: 1 }, { text: '🙂 偶尔说两句', score: 2 }, { text: '😂 搞笑担当！', score: 3 }] },
+            
+            // 16. 竞争
+            { dimension: 'competitive', text: '玩游戏时，你的目标是？', options: [{ text: '🎮 开心就好', score: 1 }, { text: '🏅 尽量赢', score: 2 }, { text: '🏆 必须拿第一！', score: 3 }] },
+            { dimension: 'competitive', text: '同事业绩比你高，你会？', options: [{ text: '😐 无所谓', score: 1 }, { text: '💪 努力追赶', score: 2 }, { text: '🔥 下次一定超越他！', score: 3 }] },
+            
+            // 17. 温柔
+            { dimension: 'gentle', text: '对待小动物，你会？', options: [{ text: '😕 没什么感觉', score: 1 }, { text: '🙂 挺可爱的', score: 2 }, { text: '🥰 好萌啊，想摸摸！', score: 3 }] },
+            { dimension: 'gentle', text: '朋友犯错时，你会？', options: [{ text: '😤 直接指出问题', score: 1 }, { text: '🗣️ 委婉提醒', score: 2 }, { text: '💝 先安慰再帮忙', score: 3 }] },
+            
+            // 18. 神秘
+            { dimension: 'mystery', text: '别人对你的评价通常是？', options: [{ text: '📖 一眼就能看懂', score: 1 }, { text: '🤔 有点捉摸不透', score: 2 }, { text: '🔮 深不可测的神秘人', score: 3 }] },
+            { dimension: 'mystery', text: '你会主动分享自己的想法吗？', options: [{ text: '🗣️ 什么都愿意说', score: 1 }, { text: '💬 看情况分享', score: 2 }, { text: '🤐 保持神秘感', score: 3 }] }
+        ];
+
+        // 宝可梦人格库 (18种)
+        const pokemonTypes = [
+            {
+                id: 'charizard',
+                name: '喷火龙型',
+                emoji: '🔥',
+                title: '火焰之翼 - 天生的领袖',
+                traits: ['高活力', '高领导力', '高竞争'],
+                description: '你就像喷火龙一样充满热情和力量！你天生具有领导气质，喜欢挑战，不畏竞争。你的活力能感染周围的人，在团队中往往是那个站出来带领大家的人。你追求第一，渴望证明自己的实力。你有着强烈的进取心和不服输的精神，面对困难时总能激发出更强大的斗志。你适合担任团队领袖、项目负责人或创业者，能够带领团队冲破障碍，达成目标。你的热情和决断力让你在人群中脱颖而出，但也要注意适当倾听他人的意见，平衡好竞争与合作的关系.',
+                matches: { energy: 'high', leadership: 'high', competitive: 'high' }
+            },
+            {
+                id: 'pikachu',
+                name: '皮卡丘型',
+                emoji: '⚡',
+                title: '电气老鼠 - 活力社交达人',
+                traits: ['高活力', '高社交', '高幽默'],
+                description: '皮卡皮卡！你就是人群中的小太阳！你充满活力，喜欢社交，走到哪都能带来欢笑。你的幽默感和亲和力让你人缘超好，朋友们都喜欢和你在一起。你就是那个聚会上的开心果！你擅长活跃气氛，能够快速与他人建立联系，是团队中的润滑剂。你乐观积极的态度能够感染身边的每一个人，让大家在轻松愉快的氛围中工作。你适合从事销售、公关、娱乐等需要与人打交道的工作。你的社交天赋让你拥有广泛的人脉，但也要学会独处和深度思考，给自己一些沉淀的空间.',
+                matches: { energy: 'high', social: 'high', humor: 'high' }
+            },
+            {
+                id: 'blastoise',
+                name: '水箭龟型',
+                emoji: '💧',
+                title: '水箭巨炮 - 冷静智者',
+                traits: ['高冷静', '高坚韧', '高智慧'],
+                description: '你像水箭龟一样沉稳可靠！无论遇到什么困难，你都能保持冷静，用智慧找到解决办法。你是团队中的定海神针，朋友们遇到困难时都会来找你商量。你有着超强的抗压能力和理性思维，能够在混乱中保持清醒，做出最优决策。你不喜欢冒险，更倾向于稳扎稳打，用实力说话。你适合从事需要深度思考的工作，如研究、分析、咨询等领域。你的冷静和睿智让你成为值得信赖的顾问，但也要适当表达自己的情感，让别人看到你的温度.',
+                matches: { calm: 'high', resilience: 'high', wisdom: 'high' }
+            },
+            {
+                id: 'venusaur',
+                name: '妙蛙花型',
+                emoji: '🌿',
+                title: '种子宝可梦 - 温柔守护者',
+                traits: ['高细心', '高同理心', '高温柔'],
+                description: '你像妙蛙花一样温柔而细心！你总是能注意到别人的情绪变化，并给予适当的关心。你的同理心让你成为朋友们的情感支柱，大家都愿意向你倾诉心事。你有着敏锐的观察力和细腻的情感，能够照顾到每个人的感受。你不喜欢冲突，更倾向于用温和的方式解决问题。你适合从事教育、护理、心理咨询等需要耐心和关爱的工作。你的温柔和体贴让身边的人感到温暖，但也要学会保护自己，不要过度消耗自己的情感能量.',
+                matches: { detail: 'high', empathy: 'high', gentle: 'high' }
+            },
+            {
+                id: 'butterfree',
+                name: '巴大蝶型',
+                emoji: '🦋',
+                title: '蝴蝶宝可梦 - 创意梦想家',
+                traits: ['高创造力', '高好奇心', '高乐观'],
+                description: '你像巴大蝶一样自由而富有创造力！你的头脑中总是充满新奇的想法，对世界充满好奇。你的乐观态度让你能看到事物美好的一面，并能用创意解决问题。你不喜欢被规则束缚，追求自由和多样性，总是在探索新的可能性。你的想象力丰富，能够从不同角度看待问题，提出独特的解决方案。你适合从事设计、艺术、创意策划等需要想象力的工作。你的创造力和好奇心让你不断进步，但也要学会落地执行，把创意变成现实.',
+                matches: { creativity: 'high', curiosity: 'high', optimism: 'high' }
+            },
+            {
+                id: 'dragonite',
+                name: '快龙型',
+                emoji: '🐉',
+                title: '龙宝可梦 - 独立领航者',
+                traits: ['高领导力', '高智慧', '高独立'],
+                description: '你像快龙一样强大而独立！你有远大的视野和卓越的智慧，能够独立完成任务。虽然你能力强，但你并不孤傲，在需要时也会温柔地帮助他人。你有着清晰的自我认知和坚定的目标感，不容易被外界干扰。你喜欢挑战高难度任务，在解决问题中获得成就感。你适合从事需要独立思考和决策的工作，如高管、顾问、独立创作者等。你的能力和格局让你能够承担重任，但也要学会团队协作，发挥集体的力量.',
+                matches: { leadership: 'high', wisdom: 'high', independent: 'high' }
+            },
+            {
+                id: 'gengar',
+                name: '耿鬼型',
+                emoji: '👻',
+                title: '影子宝可梦 - 神秘恶作剧家',
+                traits: ['高神秘', '高幽默', '高独立'],
+                description: '你像耿鬼一样神秘又有趣！你有着独特的幽默感，总是能在不经意间逗笑大家。你享受独处的时光，保持一定的神秘感，让人忍不住想要了解你更多。你思维跳跃，常常有出人意料的想法和举动，给生活增添了不少乐趣。你不轻易敞开心扉，但一旦认定朋友就会非常真诚。你适合从事创意、娱乐、艺术等需要个性的领域。你的神秘感和幽默让你魅力十足，但也可以适当敞开心扉，让亲近的人更了解真实的你.',
+                matches: { mystery: 'high', humor: 'high', independent: 'high' }
+            },
+            {
+                id: 'snorlax',
+                name: '卡比兽型',
+                emoji: '🐢',
+                title: '瞌睡宝可梦 - 稳重守护者',
+                traits: ['高冷静', '高坚韧', '高温柔'],
+                description: '你像卡比兽一样沉稳温和！你处事不惊，有着超强的抗压能力。虽然看起来懒洋洋的，但你其实很可靠，关键时刻总能挺身而出保护重要的人。你不喜欢争抢，更享受平静安稳的生活节奏。你有着包容的心胸，能够接纳各种不同的观点和性格。你适合从事需要耐心和稳定性的工作，如行政管理、后勤保障等。你的可靠和温和让身边的人感到安心，但也要注意保持适度的进取心，在需要时展现自己的力量.',
+                matches: { calm: 'high', resilience: 'high', gentle: 'high' }
+            },
+            {
+                id: 'machamp',
+                name: '怪力型',
+                emoji: '💪',
+                title: '怪力宝可梦 - 硬核奋斗者',
+                traits: ['高活力', '高竞争', '高坚韧'],
+                description: '你像怪力一样充满力量！你有着旺盛的精力和不屈的斗志，遇到困难绝不轻言放弃。你是那种说到做到、执行力超强的人，目标明确就会全力以赴。你有着强烈的胜负欲和竞争意识，喜欢在挑战中证明自己。你不怕吃苦，愿意为目标付出额外的努力。你适合从事体育、销售、创业等需要拼搏精神的领域。你的坚韧和执行力让你能够达成看似不可能的目标，但也要注意劳逸结合，不要过度透支身体.',
+                matches: { energy: 'high', competitive: 'high', resilience: 'high' }
+            },
+            {
+                id: 'eevee',
+                name: '伊布型',
+                emoji: '🦊',
+                title: '进化宝可梦 - 万能适应者',
+                traits: ['高社交', '高同理心', '高适应性'],
+                description: '你像伊布一样有着无限可能！你适应能力强，无论到什么环境都能如鱼得水。你善于交际又富有同理心，能够根据不同情况调整自己，是真正的社交达人。你性格温和，容易相处，能够快速融入不同的圈子。你不喜欢冲突，擅长在各方之间协调沟通。你适合从事人力资源、客户服务、公关等需要沟通协调能力的工作。你的适应性和亲和力让你广受欢迎，但也要有自己的主见，不要轻易被他人影响.',
+                matches: { social: 'high', empathy: 'high', energy: 'mid' }
+            },
+            {
+                id: 'pidgeot',
+                name: '比雕型',
+                emoji: '🦅',
+                title: '鸟宝可梦 - 自由探索者',
+                traits: ['高独立', '高冒险', '高好奇心'],
+                description: '你像比雕一样向往自由！你热爱冒险，喜欢探索未知的领域。你独立而勇敢，敢于追求自己的梦想，不被传统束缚，活出真我风采。你有着开阔的视野和远大的理想，不满足于现状，总是在寻找新的机会。你喜欢独自旅行或探索，在过程中发现自我。你适合从事探险、摄影、自由职业等需要独立性的工作。你的自由和勇气让你能够活出独特的人生，但也要注意建立稳定的关系和责任感.',
+                matches: { independent: 'high', adventure: 'high', curiosity: 'high' }
+            },
+            {
+                id: 'umbreon',
+                name: '月亮伊布型',
+                emoji: '🌙',
+                title: '月光宝可梦 - 暗夜守护者',
+                traits: ['高神秘', '高冷静', '高独立'],
+                description: '你像月亮伊布一样优雅神秘！你有着独特的魅力，不轻易表露内心。你享受独处的宁静，在黑暗中反而能看得更清楚，是朋友们的深夜倾听者。你有着敏锐的直觉和深刻的洞察力，能够看透事物的本质。你喜欢夜晚的氛围，在安静中思考和创作。你适合从事写作、艺术、研究等需要独立思考的工作。你的神秘和深度让你与众不同，但也可以尝试多分享自己的想法，让身边的人更了解你.',
+                matches: { mystery: 'high', calm: 'high', independent: 'high' }
+            },
+            {
+                id: 'espeon',
+                name: '太阳伊布型',
+                emoji: '☀️',
+                title: '太阳宝可梦 - 智慧先知',
+                traits: ['高智慧', '高创造力', '高乐观'],
+                description: '你像太阳伊布一样聪慧闪耀！你拥有敏锐的洞察力和强大的学习能力。你的乐观和创造力让你总能找到新的可能性，是大家眼中的智囊团。你喜欢学习新知识，不断充实自己，在各个领域都能有所建树。你有着阳光般的正能量，能够照亮身边的人。你适合从事教育、科研、咨询等需要智慧和创造力的工作。你的智慧和乐观让你成为他人的榜样，但也要注意不要过于理想化，脚踏实地才能实现目标.',
+                matches: { wisdom: 'high', creativity: 'high', optimism: 'high' }
+            },
+            {
+                id: 'scizor',
+                name: '巨钳螳螂型',
+                emoji: '🦗',
+                title: '钳子宝可梦 - 精准执行者',
+                traits: ['高细心', '高坚韧', '高忠诚'],
+                description: '你像巨钳螳螂一样精准而忠诚！你做事一丝不苟，注重每一个细节。一旦认定了目标或朋友，就会坚定不移地支持到底，是值得信赖的伙伴。你有着超强的执行力和责任感，承诺过的事情一定会做到。你不喜欢含糊其辞，追求清晰和准确。你适合从事质量控制、审计、法律等需要严谨性的工作。你的精准和忠诚让你成为可靠的合作伙伴，但也要学会灵活变通，不要过于固执.',
+                matches: { detail: 'high', resilience: 'high', loyalty: 'high' }
+            },
+            {
+                id: 'slowbro',
+                name: '呆河马型',
+                emoji: '🐙',
+                title: '憨憨宝可梦 - 大智若愚',
+                traits: ['高冷静', '高智慧', '高乐观'],
+                description: '你像呆河马一样大智若愚！你看似反应慢半拍，实则深思熟虑。你的冷静和智慧让你能够看穿事物本质，而你的乐观让你总能保持好心态。你不喜欢匆忙做决定，更愿意花时间思考清楚再行动。你有着超乎常人的耐心和定力，能够静观其变。你适合从事研究、分析、投资等需要深思熟虑的工作。你的智慧和从容让你能够做出正确的决策，但也要注意抓住时机，不要过度犹豫.',
+                matches: { calm: 'high', wisdom: 'high', energy: 'low' }
+            },
+            {
+                id: 'golem',
+                name: '隆隆岩型',
+                emoji: '🪨',
+                title: '重量级宝可梦 - 坚如磐石',
+                traits: ['高坚韧', '高忠诚', '高冷静'],
+                description: '你像隆隆岩一样稳重可靠！你有着坚如磐石的意志，无论遇到什么困难都不会动摇。你对朋友忠诚，做事稳重，是团队中最值得信赖的后盾。你不喜欢变化，更倾向于稳定和安全的环境。你是那种可以被依赖的人，在关键时刻总能挺身而出。你适合从事工程、建筑、金融等需要稳定性的行业。你的坚韧和忠诚让你成为团队的基石，但也要学会适应变化，保持开放的心态.',
+                matches: { resilience: 'high', loyalty: 'high', calm: 'mid' }
+            },
+            {
+                id: 'chansey',
+                name: '吉利蛋型',
+                emoji: '🥚',
+                title: '蛋宝可梦 - 治愈天使',
+                traits: ['高同理心', '高温柔', '高细心'],
+                description: '你像吉利蛋一样温暖治愈！你天生具有照顾他人的能力，总是能察觉别人的需要并给予帮助。你的温柔和细心让身边的人都感到被爱和被重视。你喜欢营造温馨和谐的氛围，让大家感到舒适和放松。你有着无私的奉献精神，愿意为他人付出。你适合从事医疗、护理、教育、社工等需要关爱他人的工作。你的温暖和治愈力让这个世界变得更美好，但也要记得照顾好自己，不要过度牺牲.',
+                matches: { empathy: 'high', gentle: 'high', detail: 'high' }
+            },
+            {
+                id: 'aerodactyl',
+                name: '化石翼龙型',
+                emoji: '🦕',
+                title: '化石宝可梦 - 远古霸主',
+                traits: ['高冒险', '高竞争', '高独立'],
+                description: '你像化石翼龙一样野性而独立！你渴望自由，不喜欢被束缚。你敢于冒险，勇于竞争，有着远古霸主般的气场，是天生的开拓者和冒险家。你喜欢挑战极限，不断突破自己的舒适区。你有着强烈的自我意识和主见，不愿意随波逐流。你适合从事探险、体育、创业等需要冒险精神的领域。你的野性和独立让你能够开创新的道路，但也要注意团队合作，学会与他人共处.',
+                matches: { adventure: 'high', competitive: 'high', independent: 'high' }
+            },
+            {
+                id: 'mewtwo',
+                name: '超梦型',
+                emoji: '🧬',
+                title: '基因宝可梦 - 绝世强者',
+                traits: ['超高智慧', '高神秘', '高独立'],
+                description: '你像超梦一样超凡脱俗！你拥有极高的智慧和强大的内在力量。你独立思考，不随波逐流，有着神秘的气质和深邃的内心世界。你追求卓越，不断突破自我极限。',
+                matches: { wisdom: 'high', mystery: 'high', independent: 'high', creativity: 'high' }
+            },
+            {
+                id: 'mew',
+                name: '梦幻型',
+                emoji: '🎀',
+                title: '新种宝可梦 - 纯真梦想家',
+                traits: ['高好奇心', '高创造力', '高乐观'],
+                description: '你像梦幻一样充满好奇心和想象力！你对世界充满热爱，总是保持一颗纯真的心。你喜欢探索未知，对一切新鲜事物都充满兴趣，是永远的梦想家和探索者。',
+                matches: { curiosity: 'high', creativity: 'high', optimism: 'high', gentle: 'high' }
+            },
+            {
+                id: 'articuno',
+                name: '急冻鸟型',
+                emoji: '❄️',
+                title: '冰冻宝可梦 - 冰雪女王/王子',
+                traits: ['高冷静', '高神秘', '高优雅'],
+                description: '你像急冻鸟一样优雅而冷艳！你总是保持冷静和理性，有着独特的神秘魅力。你像冰雪一样纯净高洁，不喜欢浮躁，追求内心的宁静与美好。',
+                matches: { calm: 'high', mystery: 'high', detail: 'high', gentle: 'mid' }
+            },
+            {
+                id: 'zapdos',
+                name: '闪电鸟型',
+                emoji: '⚡',
+                title: '电击宝可梦 - 雷电之子',
+                traits: ['超高活力', '高速度', '高竞争'],
+                description: '你像闪电鸟一样充满电光火石般的能量！你行动迅速，精力充沛，总是冲在最前面。你有着强烈的竞争意识和不服输的精神，是团队中的急先锋。',
+                matches: { energy: 'high', competitive: 'high', adventure: 'high', resilience: 'mid' }
+            },
+            {
+                id: 'moltres',
+                name: '火焰鸟型',
+                emoji: '🔥',
+                title: '火焰宝可梦 - 不灭之火',
+                traits: ['超高活力', '高领导力', '高坚韧'],
+                description: '你像火焰鸟一样燃烧着不灭的激情！你有着强大的领导力和感染力，能够激励身边的人。无论遇到什么困难，你都能像凤凰一样浴火重生，永不言弃。',
+                matches: { energy: 'high', leadership: 'high', resilience: 'high', optimism: 'high' }
+            },
+            {
+                id: 'lapras',
+                name: '乘龙型',
+                emoji: '🌊',
+                title: '运输宝可梦 - 温柔巨人',
+                traits: ['高温柔', '高同理心', '高冷静'],
+                description: '你像乘龙一样温柔而可靠！你有着宽广的胸怀，总是愿意倾听和帮助他人。你在风浪中依然保持冷静，是朋友们最信赖的依靠和港湾。',
+                matches: { gentle: 'high', empathy: 'high', calm: 'high', loyalty: 'high' }
+            },
+            {
+                id: 'ampharos',
+                name: '电龙型',
+                emoji: '💡',
+                title: '灯宝可梦 - 指路明灯',
+                traits: ['高智慧', '高细心', '高领导力'],
+                description: '你像电龙一样照亮他人前行的路！你有着卓越的智慧和细致的观察力，总能在黑暗中为他人指明方向。你是团队中的智囊和灯塔。',
+                matches: { wisdom: 'high', detail: 'high', leadership: 'mid', gentle: 'high' }
+            },
+            {
+                id: 'steelix',
+                name: '大钢蛇型',
+                emoji: '⛓️',
+                title: '铁蛇宝可梦 - 钢铁意志',
+                traits: ['超高坚韧', '高冷静', '高忠诚'],
+                description: '你像大钢蛇一样坚不可摧！你有着钢铁般的意志和超强的抗压能力。无论多大的压力都无法击垮你，你对目标的执着和对朋友的忠诚让人敬佩。',
+                matches: { resilience: 'high', calm: 'high', loyalty: 'high', detail: 'mid' }
+            },
+            {
+                id: 'houndoom',
+                name: '黑鲁加型',
+                emoji: '🐺',
+                title: '暗黑宝可梦 - 暗夜猎手',
+                traits: ['高神秘', '高竞争', '高独立'],
+                description: '你像黑鲁加一样神秘而强大！你有着独特的魅力和敏锐的直觉。你独立而自信，善于在竞争中脱颖而出，但只对自己认可的人展现温柔的一面。',
+                matches: { mystery: 'high', competitive: 'high', independent: 'high', adventure: 'mid' }
+            },
+            {
+                id: 'gardevoir',
+                name: '沙奈朵型',
+                emoji: '👗',
+                title: '包容宝可梦 - 优雅守护者',
+                traits: ['高同理心', '高优雅', '高忠诚'],
+                description: '你像沙奈朵一样优雅而深情！你有着极强的共情能力，能够感知他人的情绪。你对重要的人极度忠诚，愿意为保护他们付出一切，是优雅与力量的完美结合。',
+                matches: { empathy: 'high', gentle: 'high', loyalty: 'high', wisdom: 'mid' }
+            }
+        ];
+
+        // 状态管理
+        let currentQuestion = 0;
+        let answers = [];
+        let dimensionScores = {};
+
+        // 初始化维度分数
+        dimensions.forEach(d => {
+            dimensionScores[d.id] = 0;
+        });
+
+        function startQuiz() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+            showQuestion();
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            const dim = dimensions.find(d => d.id === q.dimension);
+            const dimQuestions = questions.filter(qs => qs.dimension === q.dimension);
+            const qIndexInDim = dimQuestions.indexOf(q);
+            const dimIndex = dimensions.findIndex(d => d.id === q.dimension);
+
+            // 更新进度
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('dimensionName').textContent = `维度 ${dimIndex + 1}/18`;
+            document.getElementById('questionProgress').textContent = `题目 ${currentQuestion + 1}/${questions.length}`;
+
+            // 更新题目
+            document.getElementById('dimensionLabel').textContent = `${dim.emoji} ${dim.name}`;
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1}`;
+            document.getElementById('questionText').textContent = q.text;
+
+            // 生成选项（随机打乱顺序）
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray(q.options);
+            shuffledOptions.forEach((opt) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `<span>${opt.text}</span>`;
+                optionDiv.onclick = () => selectOption(opt.score);
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        function selectOption(score) {
+            // 记录答案
+            answers.push({
+                questionIndex: currentQuestion,
+                score: score,
+                dimension: questions[currentQuestion].dimension
+            });
+
+            // 累加维度分数
+            dimensionScores[questions[currentQuestion].dimension] += score;
+
+            // 下一题或结束
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showLoading();
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('loadingScreen').style.display = 'block';
+
+            // 模拟分析时间
+            setTimeout(() => {
+                showResult();
+            }, 2000);
+        }
+
+        function calculateDimensionLevel(score) {
+            // 2-3分 = L(Low), 4分 = M(Medium), 5-6分 = H(High)
+            if (score <= 3) return 'low';
+            if (score === 4) return 'mid';
+            return 'high';
+        }
+
+        function findPokemonType() {
+            // 计算每个维度的等级
+            const levels = {};
+            dimensions.forEach(d => {
+                levels[d.id] = calculateDimensionLevel(dimensionScores[d.id]);
+            });
+
+            // 找到最匹配的人格
+            let bestMatch = pokemonTypes[0];
+            let bestScore = -1;
+
+            pokemonTypes.forEach(type => {
+                let score = 0;
+                for (let [dim, level] of Object.entries(type.matches)) {
+                    if (levels[dim] === level) {
+                        score += 2;
+                    } else if (levels[dim] === 'mid' && (level === 'low' || level === 'high')) {
+                        score += 1;
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = type;
+                }
+            });
+
+            return bestMatch;
+        }
+
+        function showResult() {
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            const result = findPokemonType();
+            const funnyContent = generateFunnyContent(result);
+
+            // 显示结果
+            document.getElementById('resultPokemon').textContent = result.emoji;
+            document.getElementById('resultType').textContent = result.name;
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultDescription').textContent = result.description;
+
+            // 显示核心特质标签（基于测试结果生成）
+            const traitsContainer = document.getElementById('traitsContainer');
+            traitsContainer.innerHTML = '';
+            
+            // 添加人格类型标签
+            result.traits.forEach(trait => {
+                const span = document.createElement('span');
+                span.className = 'trait';
+                span.textContent = trait;
+                traitsContainer.appendChild(span);
+            });
+            
+            // 根据得分添加个人特色标签
+            const personalTags = generatePersonalTags();
+            personalTags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'trait';
+                span.style.background = 'linear-gradient(135deg, #fa709a, #fee140)';
+                span.style.color = '#333';
+                span.textContent = tag;
+                traitsContainer.appendChild(span);
+            });
+
+            // 显示幽默分析内容
+            const funnySection = document.getElementById('funnySection');
+            funnySection.innerHTML = funnyContent;
+
+            // 显示核心维度总结
+            const chartContainer = document.getElementById('chartContainer');
+            chartContainer.innerHTML = '';
+            
+            // 找出得分最高和最低的3个维度
+            const sortedDimensions = dimensions.map(d => ({
+                ...d,
+                score: dimensionScores[d.id],
+                level: calculateDimensionLevel(dimensionScores[d.id])
+            })).sort((a, b) => b.score - a.score);
+            
+            const top3 = sortedDimensions.slice(0, 3);
+            const bottom3 = sortedDimensions.slice(-3).reverse();
+            
+            // 创建核心维度总结
+            const summaryDiv = document.createElement('div');
+            summaryDiv.style.textAlign = 'left';
+            summaryDiv.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 700; color: #333; margin-bottom: 10px; font-size: 1.1rem;">⭐ 你的突出优势</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        ${top3.map(d => `<span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 6px 14px; border-radius: 15px; font-size: 0.9rem;">${d.emoji} ${d.name}</span>`).join('')}
+                    </div>
+                </div>
+                <div>
+                    <div style="font-weight: 700; color: #333; margin-bottom: 10px; font-size: 1.1rem;">🌱 可提升空间</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        ${bottom3.map(d => `<span style="background: #e9ecef; color: #666; padding: 6px 14px; border-radius: 15px; font-size: 0.9rem;">${d.emoji} ${d.name}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+            chartContainer.appendChild(summaryDiv);
+        }
+        
+        function generatePersonalTags() {
+            const tags = [];
+            const levels = {};
+            dimensions.forEach(d => {
+                levels[d.id] = calculateDimensionLevel(dimensionScores[d.id]);
+            });
+            
+            // 根据维度组合生成个性化标签
+            if (levels.energy === 'high' && levels.social === 'high') tags.push('派对动物');
+            if (levels.calm === 'high' && levels.wisdom === 'high') tags.push('智者');
+            if (levels.creativity === 'high' && levels.curiosity === 'high') tags.push('创意鬼才');
+            if (levels.leadership === 'high' && levels.competitive === 'high') tags.push('天生领袖');
+            if (levels.empathy === 'high' && levels.gentle === 'high') tags.push('暖心担当');
+            if (levels.adventure === 'high' && levels.independent === 'high') tags.push('自由灵魂');
+            if (levels.mystery === 'high' && levels.independent === 'high') tags.push('神秘人');
+            if (levels.humor === 'high' && levels.social === 'high') tags.push('开心果');
+            if (levels.detail === 'high' && levels.resilience === 'high') tags.push('完美主义者');
+            if (levels.loyalty === 'high' && levels.empathy === 'high') tags.push('最佳队友');
+            if (levels.optimism === 'high' && levels.energy === 'high') tags.push('正能量源泉');
+            if (levels.resilience === 'high' && levels.calm === 'high') tags.push('定海神针');
+            
+            // 如果标签太少，添加一些基础标签
+            if (tags.length < 3) {
+                if (levels.energy === 'high') tags.push('活力满满');
+                if (levels.social === 'high') tags.push('社交达人');
+                if (levels.wisdom === 'high') tags.push('博学多才');
+                if (levels.creativity === 'high') tags.push('脑洞大开');
+                if (levels.adventure === 'high') tags.push('冒险家');
+            }
+            
+            return tags.slice(0, 5); // 最多返回5个标签
+        }
+
+        function generateFunnyContent(result) {
+            const levels = {};
+            dimensions.forEach(d => {
+                levels[d.id] = calculateDimensionLevel(dimensionScores[d.id]);
+            });
+            
+            // 找最佳搭档（互补类型）
+            const partnerMap = {
+                'charizard': { name: '水箭龟型', emoji: '💧', reason: '你的火焰需要水来平衡，不然容易烧到自己' },
+                'pikachu': { name: '卡比兽型', emoji: '🐢', reason: '你负责活跃气氛，TA负责兜底善后，完美组合' },
+                'blastoise': { name: '皮卡丘型', emoji: '⚡', reason: '你需要一个能把你从壳里拽出来嗨的人' },
+                'venusaur': { name: '喷火龙型', emoji: '🔥', reason: '温柔的你需要一个能保护你的人' },
+                'butterfree': { name: '巨钳螳螂型', emoji: '🦗', reason: '你负责天马行空，TA负责落地执行' },
+                'dragonite': { name: '吉利蛋型', emoji: '🥚', reason: '再强大的人也需要被温柔以待' },
+                'gengar': { name: '太阳伊布型', emoji: '☀️', reason: '神秘的你需要一个能照亮你的人' },
+                'snorlax': { name: '闪电鸟型', emoji: '⚡', reason: '你需要一个能把你从床上拽起来的人' },
+                'machamp': { name: '沙奈朵型', emoji: '👗', reason: '铁汉也需要柔情' },
+                'eevee': { name: '快龙型', emoji: '🐉', reason: '适应力强的你和独立强大的TA绝配' },
+                'pidgeot': { name: '耿鬼型', emoji: '👻', reason: '两个独立灵魂的最佳组合' },
+                'umbreon': { name: '梦幻型', emoji: '🎀', reason: '神秘的你需要纯真的TA来打开心扉' },
+                'espeon': { name: '月亮伊布型', emoji: '🌙', reason: '智慧的光芒需要神秘的夜色衬托' },
+                'scizor': { name: '巴大蝶型', emoji: '🦋', reason: '严谨的你需要一点浪漫和创意' },
+                'slowbro': { name: '怪力型', emoji: '💪', reason: '大智若愚配上行动力，无敌' },
+                'golem': { name: '比雕型', emoji: '🦅', reason: '稳重的你需要一点冒险精神' },
+                'chansey': { name: '化石翼龙型', emoji: '🦕', reason: '太温柔容易被欺负，需要个野性的来保护你' },
+                'aerodactyl': { name: '妙蛙花型', emoji: '🌿', reason: '野性的你需要温柔的港湾' },
+                'mewtwo': { name: '伊布型', emoji: '🦊', reason: '超凡脱俗的你需要一个接地气的伙伴' },
+                'mew': { name: '超梦型', emoji: '🧬', reason: '纯真的你需要一个强大的守护者' },
+                'articuno': { name: '火焰鸟型', emoji: '🔥', reason: '冰雪配火焰，冷热交替才有意思' },
+                'zapdos': { name: '水箭龟型', emoji: '💧', reason: '电闪雷鸣需要水来导电' },
+                'moltres': { name: '急冻鸟型', emoji: '❄️', reason: '你的火焰需要冰块来降温' },
+                'lapras': { name: '皮卡丘型', emoji: '⚡', reason: '温柔的海浪需要闪电来激活' },
+                'ampharos': { name: '耿鬼型', emoji: '👻', reason: '指路明灯也需要一点神秘感' },
+                'steelix': { name: '巴大蝶型', emoji: '🦋', reason: '钢铁需要柔情的包裹' },
+                'houndoom': { name: '吉利蛋型', emoji: '🥚', reason: '黑暗系的你需要治愈系来拯救' },
+                'gardevoir': { name: '喷火龙型', emoji: '🔥', reason: '优雅的你需要一个热情的人来融化你' }
+            };
+            
+            // 找宿敌（相反类型）
+            const rivalMap = {
+                'charizard': { name: '卡比兽型', emoji: '🐢', reason: '你的急性子会被TA的慢条斯理逼疯' },
+                'pikachu': { name: '月亮伊布型', emoji: '🌙', reason: '你爱社交，TA爱独处，八字不合' },
+                'blastoise': { name: '闪电鸟型', emoji: '⚡', reason: '你的冷静会被TA的冲动打破' },
+                'venusaur': { name: '化石翼龙型', emoji: '🦕', reason: '温柔的你受不了TA的野性' },
+                'butterfree': { name: '巨钳螳螂型', emoji: '🦗', reason: '你飘在天上，TA钉在地上' },
+                'dragonite': { name: '呆呆兽型', emoji: '🐙', reason: '高效率的你受不了慢节奏' },
+                'gengar': { name: '皮卡丘型', emoji: '⚡', reason: '你爱神秘，TA爱曝光，互相看不顺眼' },
+                'snorlax': { name: '闪电鸟型', emoji: '⚡', reason: '你想睡觉，TA想蹦迪，无法共存' },
+                'machamp': { name: '呆呆兽型', emoji: '🐙', reason: '你的冲劲会被TA的慢吞吞浇灭' },
+                'eevee': { name: '超梦型', emoji: '🧬', reason: '平易近人的你理解不了TA的高冷' },
+                'pidgeot': { name: '隆隆岩型', emoji: '🪨', reason: '爱自由的你被TA的稳重束缚' },
+                'umbreon': { name: '皮卡丘型', emoji: '⚡', reason: '神秘的你觉得TA太肤浅' },
+                'espeon': { name: '耿鬼型', emoji: '👻', reason: '阳光的你理解不了TA的阴暗' },
+                'scizor': { name: '巴大蝶型', emoji: '🦋', reason: '严谨的你受不了TA的随性' },
+                'slowbro': { name: '闪电鸟型', emoji: '⚡', reason: '慢热的你被TA的急躁搞得压力很大' },
+                'golem': { name: '比雕型', emoji: '🦅', reason: '求稳的你害怕TA的冒险' },
+                'chansey': { name: '黑鲁加型', emoji: '🐺', reason: '善良的你被TA的腹黑吓到' },
+                'aerodactyl': { name: '妙蛙花型', emoji: '🌿', reason: '野性的你觉得TA太柔弱' }
+            };
+            
+            const partner = partnerMap[result.id] || { name: '伊布型', emoji: '🦊', reason: '百搭型，适合所有人' };
+            const rival = rivalMap[result.id] || { name: '超梦型', emoji: '🧬', reason: '强者之间的互相看不顺眼' };
+            
+            // 朋友圈人设
+            const socialPersona = generateSocialPersona(result, levels);
+            
+            // 朋友眼中的你
+            const friendView = generateFriendView(result, levels);
+            
+            // 进化建议
+            const evolutionTip = generateEvolutionTip(levels);
+            
+            // 今日运势
+            const fortune = generateFortune();
+            
+            return `
+                <div style="background: #f8f9fa; border-radius: 20px; padding: 20px; margin-bottom: 15px;">
+                    <div style="font-weight: 800; color: #333; margin-bottom: 15px; font-size: 1.2rem;">🎭 朋友圈人设</div>
+                    <div style="color: #555; line-height: 1.8; font-size: 1rem;">${socialPersona}</div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #667eea20, #764ba220); border-radius: 20px; padding: 20px; margin-bottom: 15px;">
+                    <div style="font-weight: 800; color: #333; margin-bottom: 15px; font-size: 1.2rem;">👥 朋友眼中的你</div>
+                    <div style="color: #555; line-height: 1.8; font-size: 1rem; font-style: italic;">"${friendView}"</div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div style="background: linear-gradient(135deg, #56ab2f20, #a8e6cf40); border-radius: 20px; padding: 20px;">
+                        <div style="font-weight: 800; color: #2d6a4f; margin-bottom: 10px; font-size: 1.1rem;">💕 最佳搭档</div>
+                        <div style="font-size: 2rem; margin-bottom: 5px;">${partner.emoji}</div>
+                        <div style="font-weight: 700; color: #333;">${partner.name}</div>
+                        <div style="color: #666; font-size: 0.9rem; margin-top: 8px;">${partner.reason}</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #f093fb20, #f5576c40); border-radius: 20px; padding: 20px;">
+                        <div style="font-weight: 800; color: #9d174d; margin-bottom: 10px; font-size: 1.1rem;">⚔️ 潜在宿敌</div>
+                        <div style="font-size: 2rem; margin-bottom: 5px;">${rival.emoji}</div>
+                        <div style="font-weight: 700; color: #333;">${rival.name}</div>
+                        <div style="color: #666; font-size: 0.9rem; margin-top: 8px;">${rival.reason}</div>
+                    </div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #fa709a20, #fee14040); border-radius: 20px; padding: 20px; margin-bottom: 15px;">
+                    <div style="font-weight: 800; color: #333; margin-bottom: 10px; font-size: 1.1rem;">🚀 进化建议</div>
+                    <div style="color: #555; line-height: 1.8;">${evolutionTip}</div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #ffa95c20, #ff6b6b40); border-radius: 20px; padding: 20px;">
+                    <div style="font-weight: 800; color: #333; margin-bottom: 10px; font-size: 1.1rem;">🔮 今日运势</div>
+                    <div style="color: #555;">${fortune}</div>
+                </div>
+            `;
+        }
+        
+        function generateSocialPersona(result, levels) {
+            const personas = {
+                'charizard': '朋友圈里的「卷王」，永远在冲刺业绩或健身打卡。发什么都带🔥emoji，评论区永远是"老板带带我"。',
+                'pikachu': '朋友圈点赞狂魔，谁发动态都秒赞。自拍九宫格专业户，配文永远是"今天也是元气满满的一天~"',
+                'blastoise': '朋友圈年更博主，一年发两条，每条都是人生哲理。评论区永远有人问"你还活着吗？"',
+                'venusaur': '朋友圈情感树洞，深夜发一些温柔的文字。评论区全是"抱抱""要好好的"，人送外号心灵鸡汤供应商。',
+                'butterfree': '朋友圈艺术家，发一些看不懂但很厉害的东西。配文都是诗意的句子，评论区只有"."表示已阅。',
+                'dragonite': '朋友圈大佬，很少发但每条都有很多人膜拜。偶尔分享一下成功学，评论区清一色"受教了"。',
+                'gengar': '朋友圈段子手，发的内容永远让人猜不透。半夜三点发个"呵呵"，所有人都在想TA怎么了。',
+                'snorlax': '朋友圈躺平代表，发的都是美食和床。配文"不想努力了"收获一堆共鸣。',
+                'machamp': '朋友圈运动达人，晒肌肉晒汗水。配文"没有一滴汗是白流的"，评论区"大佬牛逼"。',
+                'eevee': '朋友圈交际花，和谁都玩得好。发的内容包罗万象，评论区永远很热闹。',
+                'pidgeot': '朋友圈旅行博主，定位永远在世界各地。配文"在路上"，让人羡慕嫉妒恨。',
+                'umbreon': '朋友圈神秘人，发一些只有TA懂的内容。评论区永远有人问"这是什么意思？"',
+                'espeon': '朋友圈学霸，分享各种知识干货。评论区"收藏了"（但永远不会看）。',
+                'scizor': '朋友圈完美主义者，每条动态都经过精心排版。发之前检查三遍错别字。',
+                'slowbro': '朋友圈哲学家，发的内容需要看三遍才能理解。评论区"."居多。',
+                'golem': '朋友圈老实人，发的内容朴实无华。评论区"真实""是我了"。',
+                'chansey': '朋友圈妈妈，关心每个人的动态。评论永远是最暖心的那个。',
+                'aerodactyl': '朋友圈浪子，行踪不定。发一条动态然后消失三个月。'
+            };
+            return personas[result.id] || '朋友圈的普通一员，偶尔发发动态，平平淡淡才是真。';
+        }
+        
+        function generateFriendView(result, levels) {
+            const views = {
+                'charizard': '和TA在一起很有安全感，但有时候太拼了让我们压力很大...',
+                'pikachu': '有TA在就不会冷场，但有时候话太多我们想静静...',
+                'blastoise': '遇事找TA准没错，但有时候太理性显得有点冷漠...',
+                'venusaur': 'TA总是知道我需要什么，但有时候太温柔让人想欺负一下...',
+                'butterfree': 'TA的脑洞我跟不上，但和TA在一起永远不会无聊...',
+                'dragonite': 'TA好像什么都能搞定，但有时候太独立让我们觉得自己没用...',
+                'gengar': '永远猜不透TA在想什么，但TA讲笑话的时候真的好好笑...',
+                'snorlax': '和TA在一起很放松，但约TA出门比登天还难...',
+                'machamp': 'TA的执行力让我佩服，但有时候太较真让人压力大...',
+                'eevee': 'TA和谁都玩得来，但有时候感觉TA没有真心朋友...',
+                'pidgeot': 'TA的生活好精彩，但感觉永远追不上TA的脚步...',
+                'umbreon': 'TA很酷但有点难接近，不过熟了之后发现TA其实很暖...',
+                'espeon': 'TA懂得好多，但有时候显得我们太无知...',
+                'scizor': 'TA很可靠但有点强迫症，东西必须摆得整整齐齐...',
+                'slowbro': 'TA说话太慢了我着急，但TA说的往往很有道理...',
+                'golem': 'TA很稳重但有点固执，认定的事十头牛拉不回来...',
+                'chansey': 'TA是世界上最好的人，但有时候太善良容易被欺负...',
+                'aerodactyl': 'TA很酷但有点野，和TA在一起需要一颗强大的心脏...'
+            };
+            return views[result.id] || '是个不错的朋友，相处起来挺舒服的。';
+        }
+        
+        function generateEvolutionTip(levels) {
+            const tips = [];
+            
+            if (levels.energy === 'low') {
+                tips.push('⚡ <b>活力值偏低：</b>试着每天多走1000步，或者早上喝一杯咖啡再开始工作。不要一直做沙发土豆！');
+            }
+            if (levels.social === 'low') {
+                tips.push('👥 <b>社交值偏低：</b>每周试着参加一次聚会，哪怕只是和一个人喝咖啡。人类是群居动物，别把自己关太久！');
+            }
+            if (levels.calm === 'low') {
+                tips.push('🧊 <b>冷静值偏低：</b>遇事深呼吸三次再说话。试试冥想或者瑜伽，别让情绪成为你的主人。');
+            }
+            if (levels.wisdom === 'low') {
+                tips.push('📚 <b>智慧值偏低：</b>每天读10页书，一年就是3650页。知识就是力量，别只刷短视频！');
+            }
+            if (levels.creativity === 'low') {
+                tips.push('🎨 <b>创造力偏低：</b>试着用不同的路线回家，或者尝试一项新爱好。别让生活变成复读机！');
+            }
+            if (levels.humor === 'low') {
+                tips.push('😂 <b>幽默值偏低：</b>多看一些喜剧，学着自嘲。生活已经够苦了，要学会苦中作乐！');
+            }
+            if (levels.adventure === 'low') {
+                tips.push('🎢 <b>冒险值偏低：</b>这个月尝试一件从来没做过的事，哪怕只是换一家餐厅吃饭。舒适区待太久会发霉的！');
+            }
+            if (levels.gentle === 'low') {
+                tips.push('🌸 <b>温柔值偏低：</b>试着每天对陌生人说一句"谢谢"，对亲近的人多一些耐心。世界需要更多温柔！');
+            }
+            
+            if (tips.length === 0) {
+                return '🎉 <b>你已经很完美了！</b>继续保持，但记得偶尔也要放松，别太卷了！';
+            }
+            
+            return tips.slice(0, 3).join('<br><br>');
+        }
+        
+        function generateFortune() {
+            const fortunes = [
+                '🌟 <b>宜：</b>尝试新事物 &nbsp; <b>忌：</b>熬夜刷手机<br>💡 <b>幸运物：</b>一杯奶茶 &nbsp; <b>幸运数字：</b>' + Math.floor(Math.random() * 99),
+                '🌟 <b>宜：</b>联系老朋友 &nbsp; <b>忌：</b>冲动消费<br>💡 <b>幸运物：</b>耳机 &nbsp; <b>幸运数字：</b>' + Math.floor(Math.random() * 99),
+                '🌟 <b>宜：</b>运动健身 &nbsp; <b>忌：</b>拖延症发作<br>💡 <b>幸运物：</b>运动鞋 &nbsp; <b>幸运数字：</b>' + Math.floor(Math.random() * 99),
+                '🌟 <b>宜：</b>吃顿好的 &nbsp; <b>忌：</b>过度工作<br>💡 <b>幸运物：</b>美食 &nbsp; <b>幸运数字：</b>' + Math.floor(Math.random() * 99),
+                '🌟 <b>宜：</b>表达爱意 &nbsp; <b>忌：</b>生闷气<br>💡 <b>幸运物：</b>鲜花 &nbsp; <b>幸运数字：</b>' + Math.floor(Math.random() * 99),
+                '🌟 <b>宜：</b>独处充电 &nbsp; <b>忌：</b>无效社交<br>💡 <b>幸运物：</b>一本书 &nbsp; <b>幸运数字：</b>' + Math.floor(Math.random() * 99)
+            ];
+            return fortunes[Math.floor(Math.random() * fortunes.length)];
+        }
+
+        function shareResult() {
+            const result = document.getElementById('resultType').textContent;
+            const title = document.getElementById('resultTitle').textContent;
+            const text = `🎮 我的宝可梦人格是：${result}\n${title}\n\n快来测测你是哪种宝可梦！`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: '宝可梦人格测试',
+                    text: text,
+                    url: window.location.href
+                });
+            } else {
+                // 复制到剪贴板
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('结果已复制到剪贴板！📋');
+                });
+            }
+        }
+
+        function restartQuiz() {
+            // 重置状态
+            currentQuestion = 0;
+            answers = [];
+            dimensions.forEach(d => {
+                dimensionScores[d.id] = 0;
+            });
+
+            // 显示欢迎页
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
